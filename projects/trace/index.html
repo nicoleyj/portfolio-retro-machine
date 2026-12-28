@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>TRACE case study | Yu-Jou (Nicole) Yang</title>
+	<meta name="description" content="TRACE: a conversational shopping system joining GPT-4o, RFID inventory and the Universal Commerce Protocol. Master's thesis by Yu-Jou (Nicole) Yang." />
+	<link rel="icon" href="../../assets/logo.svg" type="image/svg+xml" />
+
+	<meta name="theme-color" content="#121110" />
+	<link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=cabinet-grotesk@400,500,700&display=swap" />
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=VT323&display=swap" />
+	<link rel="stylesheet" href="trace.css" />
+</head>
+<body class="cs">
+	<header class="nav">
+		<a class="nav__logo" href="../../" aria-label="Yu-Jou (Nicole) Yang, home">
+			<img src="../../assets/logo.svg" alt="" width="64" height="40" />
+		</a>
+		<nav class="nav__links" aria-label="Main">
+			<a href="../../">Home</a>
+			<a href="#problem">Case study</a>
+			<a href="../../assets/YuJouYang_CV.pdf" target="_blank" rel="noopener noreferrer">Résumé</a>
+		</nav>
+		<a class="nav__talk" href="https://www.linkedin.com/in/nicoleyj/" target="_blank" rel="noopener noreferrer">Let's Talk <span aria-hidden="true">↗</span></a>
+	</header>
+
+	<main id="top">
+		<!-- Hero -->
+		<section class="cs-hero">
+			<div class="cs-hero__text">
+				<a class="cs-back" href="../../">← Back home</a>
+				<p class="cs-kicker">MASTER'S THESIS · 2025–2026</p>
+				<h1 class="cs-hero__title">TRACE</h1>
+				<p class="cs-hero__tagline">Agentic retail, end to end.</p>
+				<p class="cs-hero__lead">A conversational shopping system that joins GPT-4o, RFID inventory and the Universal Commerce Protocol. You describe what you want, it finds what is physically on the shelf, and nothing is bought until you say so.</p>
+				<div class="cs-actions">
+					<a class="btn btn--yellow" href="https://trace-frontend-app.vercel.app" target="_blank" rel="noopener noreferrer">Try the live demo ↗</a>
+					<a class="btn" href="#problem">Read the case study ↓</a>
+				</div>
+			</div>
+			<figure class="cs-hero__shot">
+				<img src="../../assets/trace.jpg" alt="The TRACE chat interface asking 'What are you looking for?'" width="1000" height="568" />
+				<figcaption class="cs-badge"><span class="cs-badge__dot" aria-hidden="true"></span><b>EPC verified</b> Shelf B-04 · RFID-UHF</figcaption>
+			</figure>
+		</section>
+
+		<!-- Meta strip -->
+		<section class="cs-wrap">
+			<dl class="cs-meta">
+				<div><dt>Type</dt><dd>Master's thesis prototype</dd></div>
+				<div><dt>Timeline</dt><dd>2025–2026</dd></div>
+				<div><dt>Role</dt><dd>Designed and built solo, with Claude as coding partner</dd></div>
+				<div><dt>Stack</dt><dd>Next.js · Express · GPT-4o · LangChain · Stripe</dd></div>
+				<div><dt>Status</dt><dd><span class="cs-live" aria-hidden="true"></span>Live · Vercel + Railway</dd></div>
+			</dl>
+
+			<nav class="cs-toc" aria-label="On this page">
+				<a href="#problem">Problem</a>
+				<a href="#architecture">Architecture</a>
+				<a href="#flow">Purchase flow</a>
+				<a href="#extensions">Extensions</a>
+				<a href="#protocols">Protocols</a>
+				<a href="#results">Results</a>
+				<a href="#api">API</a>
+				<a href="#limits">Limits &amp; next</a>
+			</nav>
+		</section>
+
+		<!-- 01 / Problem -->
+		<section class="cs-section cs-wrap" id="problem">
+			<header class="cs-head">
+				<p class="cs-kicker">01 / THE PROBLEM</p>
+				<h2 class="cs-h2">Agents can browse. They can't yet <em>verify</em> or earn <em>trust</em>.</h2>
+				<p class="cs-intro">Today's commerce protocols let an AI place an order. They say nothing about whether the item exists, or whether the person wants it. TRACE closes three gaps.</p>
+			</header>
+			<div class="cs-grid cs-grid--3">
+				<article class="cs-card">
+					<p class="cs-card__label">GAP 01</p>
+					<h3 class="cs-card__title">Discovery</h3>
+					<p>Storefronts are built for humans, so an agent can't turn an abstract intent into one specific SKU.</p>
+					<p class="cs-answer"><span>TRACE's answer</span> RAG · vector search</p>
+				</article>
+				<article class="cs-card">
+					<p class="cs-card__label">GAP 02</p>
+					<h3 class="cs-card__title">Physical stock</h3>
+					<p>Protocols reason about logical inventory. Nothing checks that the item is actually on the shelf.</p>
+					<p class="cs-answer"><span>TRACE's answer</span> EPC / RFID verification</p>
+				</article>
+				<article class="cs-card">
+					<p class="cs-card__label">GAP 03</p>
+					<h3 class="cs-card__title">Trust</h3>
+					<p>People won't hand a financial decision to a process they can't see.</p>
+					<p class="cs-answer"><span>TRACE's answer</span> Human-in-the-loop guardrail</p>
+				</article>
+			</div>
+		</section>
+
+		<!-- 02 / Architecture -->
+		<section class="cs-section cs-wrap" id="architecture">
+			<header class="cs-head">
+				<p class="cs-kicker">02 / ARCHITECTURE</p>
+				<h2 class="cs-h2">Three independent <em>layers</em></h2>
+				<p class="cs-intro">Each layer can be understood and evaluated on its own. The protocol only touches the bottom one, so swapping the calling agent never changes the AI or the inventory logic.</p>
+			</header>
+			<div class="cs-grid cs-grid--3">
+				<article class="cs-card">
+					<p class="cs-card__label">LAYER 1</p>
+					<h3 class="cs-card__title">AI</h3>
+					<p>GPT-4o reads the request, decides which tool to call and drives the conversation. LangChain runs the tool-use loop.</p>
+					<ul class="cs-chips"><li>GPT-4o</li><li>LangChain</li><li><code>search_products</code></li><li><code>place_order</code></li></ul>
+				</article>
+				<article class="cs-card">
+					<p class="cs-card__label">LAYER 2</p>
+					<h3 class="cs-card__title">IoT + RAG</h3>
+					<p>Semantic retrieval over the whole catalogue, then a physical check that the chosen item has an EPC on a shelf.</p>
+					<ul class="cs-chips"><li>text-embedding-3-small</li><li>MemoryVectorStore</li><li>EPC / RFID</li></ul>
+				</article>
+				<article class="cs-card">
+					<p class="cs-card__label">LAYER 3</p>
+					<h3 class="cs-card__title">UCP transaction</h3>
+					<p>Standardised agentic checkout. Any UCP-compatible agent can discover and buy here without platform approval.</p>
+					<ul class="cs-chips"><li><code>/.well-known/ucp</code></li><li><code>/checkouts</code></li><li><code>/orders/:id</code></li><li><code>com.trace.*</code></li></ul>
+				</article>
+			</div>
+			<p class="cs-tape"><b>Layers 1 and 2 are unchanged, whichever agent calls TRACE.</b> Any UCP agent: Gemini, Copilot or a custom agent.</p>
+		</section>
+
+		<!-- 03 / Purchase flow -->
+		<section class="cs-section cs-wrap" id="flow">
+			<header class="cs-head">
+				<p class="cs-kicker">03 / PURCHASE FLOW</p>
+				<h2 class="cs-h2">From one sentence to a <em>verified</em> purchase</h2>
+				<p class="cs-intro">Five steps, and the last one belongs to the human.</p>
+			</header>
+			<ol class="cs-steps">
+				<li><b>1</b><h3>Discover</h3><code>search_products</code><p>Semantic search returns the top three matches as product cards.</p></li>
+				<li><b>2</b><h3>Place order</h3><code>place_order</code><p>The agent looks up product, colour and size, and gets the EPC.</p></li>
+				<li><b>3</b><h3>Verify</h3><code>GET /trace/epc/:epc</code><p>The EPC is checked against inventory. Unverified means no checkout.</p></li>
+				<li><b>4</b><h3>Open session</h3><code>POST /checkouts</code><p>A UCP checkout session is created with the verification embedded.</p></li>
+				<li class="is-human"><b>5</b><h3>Authorize</h3><code>POST /checkouts/:id/complete</code><p>Only after the person clicks Authorize &amp; Pay.</p></li>
+			</ol>
+
+			<div class="cs-split">
+				<div>
+					<h3 class="cs-h3">The guardrail is a checkpoint in the protocol, not a UI nicety</h3>
+					<ul class="cs-points">
+						<li><b>Nothing completes without a human.</b> The backend does not call complete until the GuardrailCard is authorised.</li>
+						<li><b>Every exit is clean.</b> Cancel, or abandoning the chat, both call <code>DELETE /checkouts/:id</code>.</li>
+						<li><b>Inaction is safe.</b> An ignored session expires. No charge, no order.</li>
+					</ul>
+				</div>
+
+				<!-- GuardrailCard mock -->
+				<figure class="guard" aria-label="Example GuardrailCard">
+					<p class="guard__kicker">REVIEW YOUR ORDER <code>com.trace.human_guardrail</code></p>
+					<p class="guard__name">CALM LOW PRICE SWEATER</p>
+					<p class="guard__meta">White/Black · Size 170 <b>19.99 EUR</b></p>
+					<p class="guard__epc"><span class="cs-badge__dot" aria-hidden="true"></span><b>EPC verified</b> Shelf B-04 · RFID-UHF<br /><code>303ac8e9c1745419d8b6347b</code></p>
+					<p class="guard__ids">Session cs_1773094023975 · Order ORD-1773094023999</p>
+					<div class="guard__pay"><span>Card</span><span>Apple Pay</span><span>Google Pay</span></div>
+					<div class="guard__actions"><span class="guard__ok">Authorize &amp; Pay</span><span class="guard__cancel">Cancel</span></div>
+					<figcaption>GuardrailCard</figcaption>
+				</figure>
+			</div>
+		</section>
+
+		<!-- 04 / Extensions -->
+		<section class="cs-section cs-wrap" id="extensions">
+			<header class="cs-head">
+				<p class="cs-kicker">04 / PROTOCOL EXTENSIONS</p>
+				<h2 class="cs-h2">Two additions to UCP, <em>nothing</em> removed</h2>
+				<p class="cs-intro">Custom fields live under the reverse-domain namespace <code>com.trace.*</code>. A standard UCP agent ignores what it does not know, so compliance holds by design.</p>
+			</header>
+			<div class="cs-grid cs-grid--2">
+				<article class="cs-card">
+					<h3 class="cs-card__title cs-mono">com.trace.epc_verification</h3>
+					<p>Grounds the digital transaction in physical inventory.</p>
+<pre class="cs-code"><code>"com.trace.epc_verification": {
+  "epc": "303ac8e9c1745419d8b6347b",
+  "verified": true,
+  "location": "Shelf B-04",
+  "signal": "RFID-UHF",
+  "lastSeen": "2026-03-19T14:33:09Z"
+}</code></pre>
+					<p class="cs-note">Embedded in every checkout session and in <code>GET /products/:id</code>.</p>
+				</article>
+				<article class="cs-card">
+					<h3 class="cs-card__title cs-mono">com.trace.human_guardrail</h3>
+					<p>Requires explicit human authorization before the sale completes.</p>
+<pre class="cs-code"><code>"com.trace.human_guardrail": {
+  "required": true,
+  "status": "pending_authorization"
+}
+
+// after the person authorizes
+"status": "authorized"</code></pre>
+					<p class="cs-note">Standard UCP lets an agent call complete on its own. This puts a person in the way.</p>
+				</article>
+			</div>
+		</section>
+
+		<!-- 05 / Protocols -->
+		<section class="cs-section cs-wrap" id="protocols">
+			<header class="cs-head">
+				<p class="cs-kicker">05 / CHOOSING A PROTOCOL</p>
+				<h2 class="cs-h2">ACP vs UCP vs MCP</h2>
+				<p class="cs-intro">TRACE can sit under any of the three agentic protocols. Each changes who can talk to it and how much of the design survives.</p>
+			</header>
+			<div class="cs-table-wrap" tabindex="0" role="region" aria-label="Protocol comparison table">
+				<table class="cs-table">
+					<thead>
+						<tr>
+							<th scope="col">Compared</th>
+							<th scope="col">ACP<small>OpenAI + Stripe · late 2025</small></th>
+							<th scope="col" class="is-pick">UCP<small>Google + Shopify · Jan 2026</small><span class="cs-pick">TRACE today</span></th>
+							<th scope="col">MCP<small>Anthropic · Linux Foundation</small></th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr><th scope="row">Discovery</th><td>Platform-mediated by OpenAI</td><td class="is-pick">Decentralised via <code>/.well-known/ucp</code></td><td>Client config or MCP Registry</td></tr>
+						<tr><th scope="row">Who connects</th><td>ChatGPT only</td><td class="is-pick">Any UCP-compatible agent</td><td>Any MCP client: Claude, ChatGPT, Cursor</td></tr>
+						<tr><th scope="row">Payment</th><td>Stripe SharedPaymentToken, mandatory</td><td class="is-pick">Google Pay, Shop Pay, any PSP</td><td>Out of scope</td></tr>
+						<tr><th scope="row">Extensions</th><td>No custom mechanism</td><td class="is-pick">Reverse-domain namespace</td><td>Custom tools and resources</td></tr>
+						<tr><th scope="row">Human in the loop</th><td>Not natively supported</td><td class="is-pick">Via a custom extension</td><td>Native elicitation</td></tr>
+						<tr class="is-verdict"><th scope="row">Verdict</th><td>An OpenAI-dependent shop.</td><td class="is-pick">An open, self-sovereign backend.</td><td>Infrastructure for any AI.</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<!-- 06 / Results -->
+		<section class="cs-section cs-wrap" id="results">
+			<header class="cs-head">
+				<p class="cs-kicker">06 / RESULTS</p>
+				<h2 class="cs-h2">What the evaluation <em>showed</em></h2>
+				<p class="cs-intro">Two-level testing against validity conditions defined before testing: Postman-driven API sequences, plus the full user-facing flow.</p>
+			</header>
+			<div class="cs-grid cs-grid--3">
+				<div class="cs-stat"><b>3/3</b><span>Hypotheses validated</span></div>
+				<div class="cs-stat"><b>13/15</b><span>Conversation scenarios passed fully</span></div>
+				<div class="cs-stat"><b>15/15</b><span>Functional checklist areas passed</span></div>
+			</div>
+			<p class="cs-note cs-note--wide">Two scenarios passed only partially: open-ended, emotional queries like "treat myself to something nice" didn't map cleanly to product embeddings. See <a href="#limits">Limits</a>.</p>
+		</section>
+
+		<!-- 07 / API -->
+		<section class="cs-section cs-wrap" id="api">
+			<header class="cs-head">
+				<p class="cs-kicker">07 / API SNAPSHOT</p>
+				<h2 class="cs-h2">A seller backend <em>any</em> agent can call</h2>
+				<p class="cs-intro">Discovery, catalogue, checkout and the full post-purchase lifecycle, all over plain REST.</p>
+			</header>
+			<div class="cs-api">
+				<div class="cs-card">
+					<p class="cs-card__label">DISCOVERY &amp; CATALOGUE</p>
+					<ul class="cs-routes">
+						<li><i>GET</i><code>/.well-known/ucp</code><span>Capabilities</span></li>
+						<li><i>GET</i><code>/products/:id</code><span>Product + EPC status</span></li>
+						<li><i class="post">POST</i><code>/trace/chat</code><span>GPT-4o agent</span></li>
+					</ul>
+					<p class="cs-card__label">CHECKOUT</p>
+					<ul class="cs-routes">
+						<li><i class="post">POST</i><code>/checkouts</code><span>Create session</span></li>
+						<li><i class="post">POST</i><code>/checkouts/:id/complete</code><span>After authorization</span></li>
+						<li><i class="del">DELETE</i><code>/checkouts/:id</code><span>Cancel</span></li>
+					</ul>
+					<p class="cs-card__label">ORDERS</p>
+					<ul class="cs-routes">
+						<li><i class="post">POST</i><code>/orders/:id/fulfill</code><span>Mock carrier</span></li>
+						<li><i>GET</i><code>/orders/:id/tracking</code><span>Event timeline</span></li>
+						<li><i class="post">POST</i><code>/orders/:id/return</code><span>Return label</span></li>
+					</ul>
+				</div>
+				<div class="cs-card cs-card--code">
+					<p class="cs-card__label">POST /CHECKOUTS · RESPONSE</p>
+<pre class="cs-code"><code>{
+  "id": "cs_1773094023975",
+  "status": "ready_for_complete",
+  "currency": "eur",
+  "totals": [{ "type": "total", "amount": 1999 }],
+  "com.trace.epc_verification": {
+    "verified": true,
+    "location": "Shelf B-04"
+  },
+  "com.trace.human_guardrail": {
+    "required": true,
+    "status": "pending_authorization"
+  }
+}</code></pre>
+				</div>
+			</div>
+		</section>
+
+		<!-- 08 / Limits -->
+		<section class="cs-section cs-wrap" id="limits">
+			<header class="cs-head">
+				<p class="cs-kicker">08 / LIMITS &amp; NEXT STEPS</p>
+				<h2 class="cs-h2">What it doesn't do <em>yet</em></h2>
+				<p class="cs-intro">TRACE is a research prototype. These are the known edges and where I would take it next.</p>
+			</header>
+			<div class="cs-grid cs-grid--2">
+				<article class="cs-card">
+					<p class="cs-card__label">KNOWN LIMITATIONS</p>
+					<ul class="cs-points">
+						<li><b>Fulfilment is mocked.</b> Real carrier APIs need a business contract and have no public sandbox.</li>
+						<li><b>EPC checks the database,</b> not a live RFID reader.</li>
+						<li><b>The vector index lives in memory.</b> It is rebuilt at every boot and would not scale to millions of SKUs.</li>
+					</ul>
+				</article>
+				<article class="cs-card">
+					<p class="cs-card__label">FUTURE WORK</p>
+					<ul class="cs-points">
+						<li>Live RFID integration behind <code>GET /trace/epc/:epc</code>.</li>
+						<li>A real vector database such as pgvector, Pinecone or Weaviate. The retrieval logic stays the same.</li>
+						<li>TRACE as an MCP server, with the guardrail mapped onto MCP elicitation.</li>
+					</ul>
+				</article>
+			</div>
+		</section>
+
+		<!-- Closing CTA + footer -->
+		<section class="cs-end">
+			<div class="cs-end__inner">
+				<h2 class="cs-end__title">Try TRACE yourself</h2>
+				<p>Ask for a sweater, watch the shelf check run, then authorize the purchase.</p>
+				<div class="cs-actions">
+					<a class="btn btn--yellow" href="https://trace-frontend-app.vercel.app" target="_blank" rel="noopener noreferrer">Open the live demo ↗</a>
+					<a class="btn" href="../../">← Back home</a>
+					<a class="btn" href="#top">Back to top ↑</a>
+				</div>
+			</div>
+			<footer class="cs-foot">
+				<span>© 2026 Yu-Jou Yang</span>
+				<span>Design concept by <a href="https://www.instagram.com/ui.debbie/" target="_blank" rel="noopener noreferrer">ui.debbie</a></span>
+			</footer>
+		</section>
+	</main>
+</body>
+</html>

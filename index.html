@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Yu-Jou (Nicole) Yang | Frontend Developer &amp; Creative Technologist</title>
+	<meta name="description" content="Portfolio of Yu-Jou (Nicole) Yang, a frontend developer and creative technologist based in Barcelona, building AI products that feel good to use." />
+	<meta name="theme-color" content="#121110" />
+	<link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+
+	<!-- Fonts: Clash Display + Cabinet Grotesk (Fontshare), Instrument Serif + VT323 (Google) -->
+	<link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=cabinet-grotesk@400,500,700&display=swap" />
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=VT323&display=swap" />
+
+	<link rel="preload" as="image" href="assets/retro-device.webp" type="image/webp" />
+	<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+	<!-- ============ Navigation ============ -->
+	<header class="nav">
+		<a class="nav__logo" href="#top" aria-label="Yu-Jou (Nicole) Yang, back to the top">
+			<img src="assets/logo.svg" alt="" width="64" height="40" />
+		</a>
+		<nav class="nav__links" aria-label="Main">
+			<button type="button" data-dialog="work">Work</button>
+			<button type="button" data-dialog="about">About</button>
+			<button type="button" data-dialog="process">Process</button>
+			<button type="button" data-dialog="resume">Résumé</button>
+		</nav>
+		<a class="nav__talk js-contact" href="#">Let's Talk <span aria-hidden="true">↗</span></a>
+	</header>
+
+	<!-- ============ Hero ============ -->
+	<main class="hero" id="top">
+		<section class="hero__grid">
+			<!-- Left: intro -->
+			<div class="intro">
+				<p class="intro__status"><span class="dot" aria-hidden="true"></span>Available for work</p>
+				<h1 class="intro__title">Hi, I'm <em>Yu-Jou.</em></h1>
+				<p class="intro__sub">A frontend developer with a curious mind, building AI products that feel good to use. Most people call me Nicole.</p>
+			</div>
+
+			<!-- Centre: the machine -->
+			<div class="machine">
+				<div class="device" id="device">
+					<picture>
+						<source srcset="assets/retro-device.webp" type="image/webp" />
+						<img class="device__photo" src="assets/retro-device.png" width="1315" height="1196"
+							alt="A yellow retro computer with a dark screen and nine mechanical keys spelling PORTFOLIO." />
+					</picture>
+
+					<!-- The screen: always typing. No aria-live, so screen readers aren't flooded. -->
+					<div class="screen" aria-hidden="true">
+						<div class="screen__bar"><span>YU-JOU / PORTFOLIO.EXE</span><span class="screen__tag" id="screen-tag">HELLO</span></div>
+						<p class="screen__head"><span class="screen__prompt">&gt;&nbsp;</span><span id="screen-head"></span><span class="cursor"></span></p>
+						<p class="screen__detail" id="screen-detail"></p>
+					</div>
+
+					<!-- Nine keycaps on the nine switches: P O R T F / O L I / wide O -->
+					<div class="keys" id="keys">
+						<button type="button" class="key key--charcoal" style="--x:323;--y:712;--w:146;--h:92" data-letter="p" data-dialog="work"
+							data-name="Projects" data-desc="TRACE, particles, a colour wheel." aria-label="P, Projects: open selected work">
+							<span class="key__face"><span class="key__top"></span><span class="key__letter" aria-hidden="true">P</span><span class="key__cap">Projects</span></span>
+						</button>
+						<button type="button" class="key key--cream" style="--x:491;--y:736;--w:146;--h:92" data-letter="o" data-dialog="about"
+							data-name="Origin story" data-desc="Taiwan to Barcelona, 7 years of web." aria-label="O, Origin story: open about">
+							<span class="key__face"><span class="key__top"></span><span class="key__letter" aria-hidden="true">O</span><span class="key__cap">Origin story</span></span>
+						</button>
+						<button type="button" class="key key--coral" style="--x:658;--y:760;--w:146;--h:92" data-letter="r" data-dialog="resume"
+							data-name="Résumé" data-desc="My CV, one click away." aria-label="R, Résumé: open résumé">
+							<span class="key__face"><span class="key__top"></span><span class="key__letter" aria-hidden="true">R</span><span class="key__cap">Résumé</span></span>
+						</button>
+						<button type="button" class="key key--cream" style="--x:825;--y:785;--w:146;--h:92" data-letter="t" data-dialog="toolkit"
+							data-name="Toolkit" data-desc="React, Next.js, Three.js, GSAP." aria-label="T, Toolkit: open toolkit">
+							<span class="key__face"><span class="key__top"></span><span class="key__letter" aria-hidden="true">T</span><span class="key__cap">Toolkit</span></span>
+						</button>
+						<button type="button" class="key key--charcoal" style="--x:990;--y:810;--w:146;--h:92" data-letter="f" data-dialog="featured"
+							data-name="Featured: TRACE" data-desc="An AI agent that checks the shelf first." aria-label="F, Featured: open the TRACE project">
+							<span class="key__face"><span class="key__top"></span><span class="key__letter" aria-hidden="true">F</span><span class="key__cap">Featured</span></span>
+						</button>
+						<button type="button" class="key key--cream" style="--x:240;--y:830;--w:150;--h:98" data-letter="o" data-dialog="process"
+							data-name="Process" data-desc="Explore, prototype, build, ship." aria-label="O, Process: open my process">
+							<span class="key__face"><span class="key__top"></span><span class="key__letter" aria-hidden="true">O</span><span class="key__cap">Process</span></span>
+						</button>
+						<button type="button" class="key key--coral" style="--x:413;--y:861;--w:150;--h:98" data-letter="l" data-dialog="lab"
+							data-name="The Lab" data-desc="Creative coding experiments." aria-label="L, Lab: open the lab">
+							<span class="key__face"><span class="key__top"></span><span class="key__letter" aria-hidden="true">L</span><span class="key__cap">Lab</span></span>
+						</button>
+						<button type="button" class="key key--cream" style="--x:587;--y:890;--w:150;--h:98" data-letter="i" data-dialog="about"
+							data-name="Ideas" data-desc="How I think about products." aria-label="I, Ideas: open about">
+							<span class="key__face"><span class="key__top"></span><span class="key__letter" aria-hidden="true">I</span><span class="key__cap">Ideas</span></span>
+						</button>
+						<a class="key key--charcoal key--wide js-contact" href="#" style="--x:848;--y:939;--w:304;--h:110" data-letter="o" data-enter
+							data-name="Let's talk" data-desc="Say hi on LinkedIn." aria-label="O, Let's talk on LinkedIn (opens in a new tab)">
+							<span class="key__face"><span class="key__top"></span><span class="key__letter" aria-hidden="true">O</span><span class="key__cap">Let's talk <span aria-hidden="true">↵</span></span></span>
+						</a>
+					</div>
+				</div>
+				<p class="hint"><span class="hint--hover">Hover a key · or just start <kbd>Typing</kbd></span><span class="hint--touch">Tap a key to explore</span></p>
+			</div>
+
+			<!-- Right: what I do -->
+			<div class="does">
+				<p class="does__label">What I do</p>
+				<ul class="does__list">
+					<li>Frontend <em>development</em></li>
+					<li>Creative <em>coding</em></li>
+					<li>3D &amp; motion <em>design</em></li>
+					<li>AI product <em>interfaces</em></li>
+				</ul>
+				<p class="credit">Design concept by <a href="https://www.instagram.com/ui.debbie/" target="_blank" rel="noopener noreferrer">ui.debbie</a></p>
+			</div>
+		</section>
+
+		<!-- Marquee -->
+		<div class="strip" aria-label="7 years shipping websites for MiTAC, BenQ and Supermicro. Master's thesis: TRACE. Based in Barcelona.">
+			<div class="strip__track" aria-hidden="true">
+				<span>7 years shipping websites ✦ MiTAC · BenQ · Supermicro ✦ Master's thesis: TRACE ✦ Based in Barcelona ✦&nbsp;</span>
+				<span>7 years shipping websites ✦ MiTAC · BenQ · Supermicro ✦ Master's thesis: TRACE ✦ Based in Barcelona ✦&nbsp;</span>
+			</div>
+		</div>
+	</main>
+
+	<!-- ============ One dialog, filled from the templates below ============ -->
+	<dialog class="dialog" id="dialog" aria-labelledby="dialog-title">
+		<div class="dialog__card">
+			<button type="button" class="dialog__close" id="dialog-close">Close</button>
+			<div id="dialog-body"></div>
+			<a class="dialog__hello js-contact" href="#">Say hello <span aria-hidden="true">↗</span></a>
+		</div>
+	</dialog>
+
+	<template id="tpl-work">
+		<h2 id="dialog-title">Selected Work</h2>
+		<p>Things I designed and built myself, from first sketch to shipped.</p>
+		<ul class="dialog__list">
+			<li><a href="projects/trace/">TRACE <small>AI shopping agent · Master's thesis · case study</small></a></li>
+			<li><a href="https://openprocessing.org/@nicoleyj/944708" target="_blank" rel="noopener noreferrer">Particle System <small>p5.js · particles that react to every slider</small> ↗</a></li>
+			<li><a href="https://openprocessing.org/@nicoleyj/926291" target="_blank" rel="noopener noreferrer">HSB Circle <small>p5.js · a colour wheel you steer with your mouse</small> ↗</a></li>
+			<li><a href="https://openprocessing.org/@nicoleyj/930466" target="_blank" rel="noopener noreferrer">Flexible Minion <small>p5.js sketch</small> ↗</a></li>
+			<li><a href="https://nicoleyry-ip-tracker.netlify.app/" target="_blank" rel="noopener noreferrer">IP Address Tracker <small>Frontend Mentor challenge</small> ↗</a></li>
+			<li><a href="https://nicoleyry-countries-info-app.netlify.app/" target="_blank" rel="noopener noreferrer">Countries Info <small>Frontend Mentor challenge</small> ↗</a></li>
+		</ul>
+	</template>
+
+	<template id="tpl-featured">
+		<h2 id="dialog-title">Featured: TRACE</h2>
+		<p>An AI shopping agent that only sells what's really on the shelf. It checks RFID stock before you buy, and nothing is charged until you tap Authorize &amp; Pay. 13 of 15 test conversations passed fully.</p>
+		<p class="dialog__meta">Master's thesis, 2025–26 · designed and built solo, with Claude as coding partner</p>
+		<div class="dialog__actions">
+			<a class="btn btn--yellow" href="projects/trace/">Read the case study</a>
+			<a class="btn" href="https://trace-frontend-app.vercel.app" target="_blank" rel="noopener noreferrer">Try the live demo ↗</a>
+		</div>
+	</template>
+
+	<template id="tpl-about">
+		<h2 id="dialog-title">About</h2>
+		<p>Hi, I'm Yu-Jou, but most people call me Nicole. I'm a frontend developer and creative technologist from Taiwan, now based in Barcelona.</p>
+		<p>Before my Master's I spent 7 years shipping websites for MiTAC, BenQ and Supermicro. These days I build AI products and play with creative code, and I polish things until they feel good to use.</p>
+	</template>
+
+	<template id="tpl-process">
+		<h2 id="dialog-title">My Process</h2>
+		<p>Explore, prototype, build &amp; ship. Small steps, tested often, then polished until it feels good to use.</p>
+		<p>For TRACE that meant mapping the problem first, prototyping the agent with Claude as my coding partner, then testing it against 15 real conversations.</p>
+	</template>
+
+	<template id="tpl-resume">
+		<h2 id="dialog-title">Résumé</h2>
+		<p>Frontend developer and creative technologist. 7 years of production websites, plus a Master's thesis on agentic retail.</p>
+		<div class="dialog__actions">
+			<a class="btn btn--yellow" href="assets/YuJouYang_CV.pdf" target="_blank" rel="noopener noreferrer">Open my CV (PDF) ↗</a>
+			<a class="btn" href="https://github.com/nicoleyj" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+		</div>
+	</template>
+
+	<template id="tpl-toolkit">
+		<h2 id="dialog-title">Toolkit</h2>
+		<p>React, Next.js, TypeScript, Three.js, GSAP and p5.js. Figma for design, and Claude as my coding partner.</p>
+	</template>
+
+	<template id="tpl-lab">
+		<h2 id="dialog-title">The Lab</h2>
+		<p>Creative coding sketches where I play with motion, colour and interaction.</p>
+		<ul class="dialog__list">
+			<li><a href="https://openprocessing.org/@nicoleyj/944708" target="_blank" rel="noopener noreferrer">Particle System <small>p5.js</small> ↗</a></li>
+			<li><a href="https://openprocessing.org/@nicoleyj/926291" target="_blank" rel="noopener noreferrer">HSB Circle <small>p5.js</small> ↗</a></li>
+			<li><a href="https://openprocessing.org/@nicoleyj/930466" target="_blank" rel="noopener noreferrer">Flexible Minion <small>p5.js</small> ↗</a></li>
+		</ul>
+	</template>
+
+	<script src="script.js"></script>
+</body>
+</html>
