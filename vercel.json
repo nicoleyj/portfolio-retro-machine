@@ -1,0 +1,10 @@
+{
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/about", "destination": "/", "permanent": false },
+    { "source": "/about/", "destination": "/", "permanent": false },
+    { "source": "/projects", "destination": "/#featured", "permanent": false },
+    { "source": "/projects/", "destination": "/#featured", "permanent": false },
+    { "source": "/YuJouYang_CV.pdf", "destination": "/assets/YuJouYang_CV.pdf", "permanent": false }
+  ]
+}
