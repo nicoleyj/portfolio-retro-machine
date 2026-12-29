@@ -66,6 +66,7 @@
 				<a href="#protocols">Protocols</a>
 				<a href="#results">Results</a>
 				<a href="#api">API</a>
+				<a href="#code">Code</a>
 				<a href="#limits">Limits &amp; next</a>
 			</nav>
 		</section>
@@ -295,10 +296,54 @@
 			</div>
 		</section>
 
-		<!-- 08 / Limits -->
+		<!-- 08 / Code -->
+		<section class="cs-section cs-wrap" id="code">
+			<header class="cs-head">
+				<p class="cs-kicker">08 / UNDER THE HOOD</p>
+				<h2 class="cs-h2">How the frontend keeps the <em>human</em> in charge</h2>
+				<p class="cs-intro">Three short excerpts from the TRACE frontend (Next.js + TypeScript). The full repo is private because of the product data. Happy to walk through it in an interview. <span class="cs-mark-key">Highlighted lines</span> are the ones that make each point.</p>
+			</header>
+			<ol class="cs-snips">
+				<li class="cs-snip">
+					<div class="cs-snip__text">
+						<p class="cs-snip__num">01</p>
+						<h3 class="cs-h3">Charge only after a yes</h3>
+						<p>Stripe only confirms the payment when the shopper clicks Authorize &amp; Pay, and the order is confirmed only if the payment actually succeeded. A failed card shows an error and leaves the order open.</p>
+					</div>
+<figure class="cs-editor">
+						<figcaption class="cs-editor__bar"><span class="cs-editor__dots" aria-hidden="true"></span><span class="cs-editor__path"><span class="cs-editor__dir">components/</span><span class="cs-editor__dir">transaction/</span><b>GuardrailCard.tsx</b><span class="cs-editor__sep" aria-hidden="true">›</span><span class="cs-editor__fn">PaymentForm</span></span></figcaption>
+<pre class="cs-code cs-code--hl"><code><span class="ln"><span class="t-kw">const</span> handleConfirm = <span class="t-kw">async</span> () =&gt; {</span><span class="ln">  <span class="t-kw">if</span> (!stripe || !elements) <span class="t-kw">return</span>;</span><span class="ln">  <span class="t-fn">setLoading</span>(<span class="t-kw">true</span>);</span><span class="ln">  <span class="t-fn">setError</span>(<span class="t-kw">null</span>);</span><span class="ln">  <span class="t-kw">const</span> { paymentIntent, error } = <span class="t-kw">await</span> stripe.<span class="t-fn">confirmPayment</span>({</span><span class="ln">    elements,</span><span class="ln">    confirmParams: {</span><span class="ln">      return_url: <span class="t-str">`${window.location.origin}/payment-return?session_id=${sessionId}`</span>,</span><span class="ln">    },</span><span class="ln is-mark">    redirect: <span class="t-str">"if_required"</span>,</span><span class="ln">  });</span><span class="ln">  <span class="t-kw">if</span> (error) {</span><span class="ln">    <span class="t-fn">setError</span>(error.message ?? <span class="t-str">"Payment failed"</span>);</span><span class="ln">    <span class="t-fn">setLoading</span>(<span class="t-kw">false</span>);</span><span class="ln">    <span class="t-kw">return</span>;</span><span class="ln">  }</span><span class="ln is-mark">  <span class="t-kw">if</span> (paymentIntent?.status === <span class="t-str">"succeeded"</span>) <span class="t-fn">onConfirm</span>();</span><span class="ln">  <span class="t-fn">setLoading</span>(<span class="t-kw">false</span>);</span><span class="ln">};</span></code></pre>
+					</figure>
+				</li>
+				<li class="cs-snip">
+					<div class="cs-snip__text">
+						<p class="cs-snip__num">02</p>
+						<h3 class="cs-h3">One status, one card</h3>
+						<p>A single <code>order.status</code> decides the card's label, colours and actions, so the card can never show a mismatched state. Shortened: the banner markup and style strings are cut.</p>
+					</div>
+<figure class="cs-editor">
+						<figcaption class="cs-editor__bar"><span class="cs-editor__dots" aria-hidden="true"></span><span class="cs-editor__path"><span class="cs-editor__dir">components/</span><span class="cs-editor__dir">transaction/</span><b>GuardrailCard.tsx</b></span></figcaption>
+<pre class="cs-code cs-code--hl"><code><span class="ln is-mark"><span class="t-kw">const</span> isConfirmed = order.status === <span class="t-str">"confirmed"</span>;</span><span class="ln is-mark"><span class="t-kw">const</span> isCancelled = order.status === <span class="t-str">"cancelled"</span>;</span><span class="ln"> </span><span class="ln"><span class="t-kw">const</span> labelText = isConfirmed ? <span class="t-str">"Order authorized"</span></span><span class="ln">  : isCancelled ? <span class="t-str">"Order cancelled"</span></span><span class="ln">  : <span class="t-str">"Authorization Required"</span>;</span><span class="ln"> </span><span class="ln"><span class="t-com">// …colours, shimmer and banner styles follow the same pattern</span></span><span class="ln"> </span><span class="ln">{isConfirmed || isCancelled ? (</span><span class="ln">  &lt;div className={<span class="t-str">`… ${bannerStyle}`</span>}&gt;<span class="t-com">…</span>&lt;/div&gt;</span><span class="ln">) : order.clientSecret ? (</span><span class="ln">  <span class="t-tag">&lt;Elements</span> stripe={stripePromise} options={{ clientSecret: order.clientSecret, <span class="t-com">…</span> }}&gt;</span><span class="ln">    <span class="t-tag">&lt;PaymentForm</span> onConfirm={onConfirm} onCancel={onCancel} sessionId={order.id} <span class="t-tag">/&gt;</span></span><span class="ln">  <span class="t-tag">&lt;/Elements</span>&gt;</span><span class="ln">) : (</span><span class="ln">  &lt;button disabled&gt;Loading...&lt;/button&gt;</span><span class="ln">)}</span></code></pre>
+					</figure>
+				</li>
+				<li class="cs-snip">
+					<div class="cs-snip__text">
+						<p class="cs-snip__num">03</p>
+						<h3 class="cs-h3">Every exit is clean</h3>
+						<p>Starting a new chat with an unpaid order asks first, and confirming cancels the checkout on the server with <code>DELETE /checkouts/:id</code>. Nothing is left half-bought.</p>
+					</div>
+<figure class="cs-editor">
+						<figcaption class="cs-editor__bar"><span class="cs-editor__dots" aria-hidden="true"></span><span class="cs-editor__path"><span class="cs-editor__dir">hooks/</span><b>useChat.ts</b></span></figcaption>
+<pre class="cs-code cs-code--hl"><code><span class="ln"><span class="t-kw">const</span> tryNewChat = () =&gt; {</span><span class="ln is-mark">  <span class="t-kw">if</span> (pendingCheckoutId) {</span><span class="ln">    <span class="t-fn">setShowAbandonDialog</span>(<span class="t-kw">true</span>);</span><span class="ln">  } <span class="t-kw">else</span> {</span><span class="ln">    sessionStorage.<span class="t-fn">removeItem</span>(<span class="t-str">"trace_messages"</span>);</span><span class="ln">    <span class="t-fn">setMessages</span>([]);</span><span class="ln">  }</span><span class="ln">};</span><span class="ln"> </span><span class="ln"><span class="t-kw">const</span> confirmAbandon = <span class="t-kw">async</span> () =&gt; {</span><span class="ln is-mark">  <span class="t-kw">if</span> (pendingCheckoutId) <span class="t-kw">await</span> api.<span class="t-fn">cancelCheckout</span>(pendingCheckoutId);</span><span class="ln">  sessionStorage.<span class="t-fn">removeItem</span>(<span class="t-str">"trace_messages"</span>);</span><span class="ln">  <span class="t-fn">setMessages</span>([]);</span><span class="ln">  <span class="t-fn">setPendingCheckoutId</span>(<span class="t-kw">null</span>);</span><span class="ln">  <span class="t-fn">setShowAbandonDialog</span>(<span class="t-kw">false</span>);</span><span class="ln">};</span></code></pre>
+					</figure>
+				</li>
+			</ol>
+		</section>
+
+		<!-- 09 / Limits -->
 		<section class="cs-section cs-wrap" id="limits">
 			<header class="cs-head">
-				<p class="cs-kicker">08 / LIMITS &amp; NEXT STEPS</p>
+				<p class="cs-kicker">09 / LIMITS &amp; NEXT STEPS</p>
 				<h2 class="cs-h2">What it doesn't do <em>yet</em></h2>
 				<p class="cs-intro">TRACE is a research prototype. These are the known edges and where I would take it next.</p>
 			</header>
@@ -335,7 +380,7 @@
 			</div>
 			<footer class="cs-foot">
 				<span>© 2026 Yu-Jou Yang</span>
-				<span>Design concept by <a href="https://www.instagram.com/ui.debbie/" target="_blank" rel="noopener noreferrer">ui.debbie</a></span>
+				<span>Design concept by <a href="https://www.instagram.com/ui.debbie/" target="_blank" rel="noopener noreferrer">ui.debbie</a>.</span>
 			</footer>
 		</section>
 	</main>

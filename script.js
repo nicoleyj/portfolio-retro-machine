@@ -162,6 +162,14 @@
 	let idleTimer = 0;
 	let lastTyped = 0;
 
+	// Only capture typing while the machine is on screen. Further down the page,
+	// Space and the other keys go back to scrolling the page as normal.
+	let machineVisible = true;
+	if ('IntersectionObserver' in window) {
+		new IntersectionObserver(([entry]) => { machineVisible = entry.isIntersecting; }, { threshold: 0.35 })
+			.observe(device);
+	}
+
 	function press(key) {
 		key.classList.add('is-down');
 		setTimeout(() => key.classList.remove('is-down'), 140);
@@ -170,34 +178,81 @@
 		keys.filter((k) => k.dataset.letter === letter).forEach(press);
 	}
 
-	function showTyped() {
+	// The key Enter will open, or null. One letter picks its key. Letters with
+	// more than one key (the three Os) cycle: "o" Origin story, "oo" Off-screen,
+	// "ooo" Let's talk, then round again.
+	function keysFor(letter) { return keys.filter((k) => k.dataset.letter === letter); }
+	function typedKey() {
+		const letters = [...typed.toLowerCase()];
+		if (!letters.length || letters.some((l) => l !== letters[0])) return null;
+		const matches = keysFor(letters[0]);
+		if (!matches.length || (letters.length > 1 && matches.length === 1)) return null;
+		return matches[(letters.length - 1) % matches.length];
+	}
+	function keyName(key) { return key.querySelector('.key__cap').textContent.replace('↵', '').trim(); }
+
+	// onControl: focus is on a link or button, so Enter would go to that
+	// instead. Don't promise a shortcut that won't happen.
+	function showTyped(onControl) {
 		run++; // stop the story
 		mode = 'you';
 		lastTyped = Date.now();
-		show('YOU', typed, "You're typing on Yu-Jou's keyboard.");
+		const key = onControl ? null : typedKey();
+		let hint = "You're typing on Yu-Jou's keyboard.";
+		if (key) {
+			hint = key.matches('.js-contact') ? 'Press Enter to say hi on LinkedIn'
+				: key.matches('a[href^="#"]') ? 'Press Enter to go to ' + keyName(key)
+				: 'Press Enter to open ' + keyName(key);
+			const matches = keysFor(key.dataset.letter);
+			if (matches.length > 1) {
+				const next = matches[(matches.indexOf(key) + 1) % matches.length];
+				hint += '\nType ' + key.dataset.letter + ' again for ' + keyName(next);
+			}
+		}
+		show('YOU', typed, hint);
 		clearTimeout(idleTimer);
 		idleTimer = setTimeout(() => {
 			typed = '';
 			playStory();
-		}, 3500);
+		}, key ? 6000 : 3500); // a bit longer to read the hint
+	}
+
+	// Enter with exactly one letter typed opens that key, e.g. "r" + Enter opens Résumé.
+	function activateTypedKey() {
+		const key = typedKey();
+		if (!key) return false;
+		typed = '';
+		clearTimeout(idleTimer);
+		press(key);
+		playStory();
+		key.click(); // a button opens its dialog, the F link scrolls to #featured
+		return true;
 	}
 
 	document.addEventListener('keydown', (e) => {
-		if (dialog.open) return;
+		if (dialog.open || !machineVisible) return;
 		if (e.metaKey || e.ctrlKey || e.altKey) return;
 		const t = e.target;
 		if (t.matches && t.matches('input, textarea, select, [contenteditable]')) return;
-		const onControl = t.closest && t.closest('a, button');
+		const control = t.closest && t.closest('a, button');
+		// A machine key keeps focus after its pop-up closes, so a typed letter
+		// still wins over it. Any other focused link or button keeps its Enter.
+		const onKey = !!control && control.matches('.key');
+		const onControl = !!control && !onKey;
+
+		if (e.key === 'Tab') { typed = ''; return; } // moving focus starts fresh
 
 		if (e.key === 'Backspace') {
 			if (!typed) return;
 			e.preventDefault();
 			typed = [...typed].slice(0, -1).join('');
-			showTyped();
+			showTyped(onControl);
 			return;
 		}
 		if (e.key === 'Enter') {
 			if (onControl) return; // let links and buttons do their thing
+			if (typedKey()) { e.preventDefault(); activateTypedKey(); return; }
+			if (onKey) return; // Enter on a focused key presses that key
 			e.preventDefault();
 			typed = '';
 			press(keys[keys.length - 1]);
@@ -205,11 +260,12 @@
 			return;
 		}
 		if (e.key.length !== 1) return; // Tab, arrows, Escape, F-keys…
-		if (e.key === ' ' && onControl) return;
+		if (e.key === ' ' && control) return; // Space presses a focused key or button
 		if (e.key === ' ') e.preventDefault(); // don't scroll the page
 		typed = [...(typed + e.key)].slice(-28).join('');
-		pressLetter(e.key.toLowerCase());
-		showTyped();
+		const target = onControl ? null : typedKey();
+		if (target) press(target); else pressLetter(e.key.toLowerCase());
+		showTyped(onControl);
 	});
 
 	/* ------------------------------------------------------------------
@@ -237,6 +293,23 @@
 		});
 	}
 	keys.forEach((k) => k.addEventListener('animationend', () => k.classList.remove('is-hop')));
+
+	/* ------------------------------------------------------------------
+	   Subtle fade-in for the featured section. The hiding class is only
+	   added here, so without JavaScript everything is simply visible.
+	   ------------------------------------------------------------------ */
+	const reveals = document.querySelectorAll('.reveal');
+	if (reveals.length && 'IntersectionObserver' in window && !reduced.matches) {
+		document.documentElement.classList.add('reveal-on');
+		const io = new IntersectionObserver((entries) => {
+			entries.forEach((entry) => {
+				if (!entry.isIntersecting) return;
+				entry.target.classList.add('is-in');
+				io.unobserve(entry.target); // once is enough
+			});
+		}, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+		reveals.forEach((el) => io.observe(el));
+	}
 
 	setTimeout(wave, 1800);
 	setInterval(wave, 10000);
