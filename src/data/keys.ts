@@ -1,3 +1,6 @@
+import type { DialogId } from "./dialogs";
+import { CONTACT_URL } from "./site";
+
 export type KeyColor = "charcoal" | "cream" | "coral";
 
 export type KeyData = {
@@ -8,7 +11,7 @@ export type KeyData = {
 	label: string; // what screen readers say
 	color: KeyColor;
 	pos: { x: number; y: number; w: number; h: number };
-	dialog?: string; // opens this pop-up…
+	dialog?: DialogId; // opens this pop-up…
 	href?: string; // …or jumps to this link
 	wide?: boolean; // the big "Let's talk" key
 };
@@ -102,7 +105,7 @@ export const KEYS: KeyData[] = [
 		label: "O, Let's talk on LinkedIn (opens in a new tab)",
 		color: "charcoal",
 		pos: { x: 848, y: 939, w: 304, h: 110 },
-		href: "#",
+		href: CONTACT_URL,
 		wide: true,
 	},
 ];

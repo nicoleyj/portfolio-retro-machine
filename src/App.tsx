@@ -1,7 +1,13 @@
 import Key from "./components/Key";
 import { KEYS } from "./data/keys";
+import { useState } from "react";
+import { CONTACT_URL } from "./data/site";
+import Dialog from "./components/Dialog";
+import type { DialogId } from "./data/dialogs";
 
 export default function App() {
+	const [dialog, setDialog] = useState<DialogId | null>(null);
+
 	return (
 		<>
 			{/* Navigation */}
@@ -14,20 +20,23 @@ export default function App() {
 					<img src="/assets/logo.svg" alt="" width="64" height="40" />
 				</a>
 				<nav className="nav__links" aria-label="Main">
-					<button type="button" data-dialog="work">
+					<button type="button" onClick={() => setDialog("work")}>
 						Work
 					</button>
-					<button type="button" data-dialog="about">
+					<button type="button" onClick={() => setDialog("about")}>
 						About
 					</button>
-					<button type="button" data-dialog="process">
-						Process
-					</button>
-					<button type="button" data-dialog="resume">
+					<a href="/projects/trace/">Case study</a>
+					<button type="button" onClick={() => setDialog("resume")}>
 						Résumé
 					</button>
 				</nav>
-				<a className="nav__talk js-contact" href="#">
+				<a
+					className="nav__talk"
+					href={CONTACT_URL}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
 					Let's Talk <span aria-hidden="true">↗</span>
 				</a>
 			</header>
@@ -105,7 +114,11 @@ export default function App() {
 								<div className="keys" id="keys">
 									<div className="keys" id="keys">
 										{KEYS.map((k, i) => (
-											<Key key={i} data={k} />
+											<Key
+												key={i}
+												data={k}
+												onOpen={setDialog}
+											/>
 										))}
 									</div>
 								</div>
@@ -288,25 +301,7 @@ export default function App() {
 			</main>
 
 			{/* One dialog, filled from the templates below */}
-			<dialog
-				className="dialog"
-				id="dialog"
-				aria-labelledby="dialog-title"
-			>
-				<div className="dialog__card">
-					<button
-						type="button"
-						className="dialog__close"
-						id="dialog-close"
-					>
-						Close
-					</button>
-					<div id="dialog-body"></div>
-					<a className="dialog__hello js-contact" href="#">
-						Say hello <span aria-hidden="true">↗</span>
-					</a>
-				</div>
-			</dialog>
+			<Dialog open={dialog} onClose={() => setDialog(null)} />
 		</>
 	);
 }

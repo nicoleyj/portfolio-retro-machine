@@ -1,9 +1,13 @@
 import type { CSSProperties } from "react";
 import type { KeyData } from "../data/keys";
+import type { DialogId } from "../data/dialogs";
 
-type KeyProps = { data: KeyData };
+type KeyProps = {
+	data: KeyData;
+	onOpen: (id: DialogId) => void;
+};
 
-export default function Key({ data }: KeyProps) {
+export default function Key({ data, onOpen }: KeyProps) {
 	const { letter, cap, name, desc, label, color, pos, dialog, href, wide } =
 		data;
 
@@ -47,14 +51,24 @@ export default function Key({ data }: KeyProps) {
 
 	if (href) {
 		return (
-			<a href={href} data-enter={wide || undefined} {...shared}>
+			<a
+				href={href}
+				data-enter={wide || undefined}
+				target={wide ? "_blank" : undefined}
+				rel={wide ? "noopener noreferrer" : undefined}
+				{...shared}
+			>
 				{face}
 			</a>
 		);
 	}
 
 	return (
-		<button type="button" data-dialog={dialog} {...shared}>
+		<button
+			type="button"
+			onClick={() => dialog && onOpen(dialog)}
+			{...shared}
+		>
 			{face}
 		</button>
 	);

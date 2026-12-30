@@ -93,7 +93,8 @@ em {
 	display: flex;
 	gap: 34px;
 }
-.nav__links button {
+.nav__links :is(button, a) {
+	text-decoration: none;
 	padding: 6px 0;
 	border: 0;
 	background: none;
@@ -105,8 +106,8 @@ em {
 		color 0.2s,
 		transform 0.2s;
 }
-.nav__links button:hover,
-.nav__links button:focus-visible {
+.nav__links :is(button, a):hover,
+.nav__links :is(button, a):focus-visible {
 	color: var(--yellow);
 	transform: translateY(-2px);
 }
