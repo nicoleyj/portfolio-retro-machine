@@ -1,0 +1,61 @@
+import type { CSSProperties } from "react";
+import type { KeyData } from "../data/keys";
+
+type KeyProps = { data: KeyData };
+
+export default function Key({ data }: KeyProps) {
+	const { letter, cap, name, desc, label, color, pos, dialog, href, wide } =
+		data;
+
+	const className = ["key", `key--${color}`, wide && "key--wide js-contact"]
+		.filter(Boolean)
+		.join(" ");
+
+	const style = {
+		"--x": pos.x,
+		"--y": pos.y,
+		"--w": pos.w,
+		"--h": pos.h,
+	} as CSSProperties;
+
+	const shared = {
+		className,
+		style,
+		"data-letter": letter,
+		"data-name": name,
+		"data-desc": desc,
+		"aria-label": label,
+	};
+
+	const face = (
+		<span className="key__face">
+			<span className="key__top"></span>
+			<span className="key__letter" aria-hidden="true">
+				{letter.toUpperCase()}
+			</span>
+			<span className="key__cap">
+				{cap}
+				{wide && (
+					<>
+						{" "}
+						<span aria-hidden="true">↵</span>
+					</>
+				)}
+			</span>
+		</span>
+	);
+
+	if (href) {
+		return (
+			<a href={href} data-enter={wide || undefined} {...shared}>
+				{face}
+			</a>
+		);
+	}
+
+	return (
+		<button type="button" data-dialog={dialog} {...shared}>
+			{face}
+		</button>
+	);
+}
