@@ -1,13 +1,15 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, PointerEvent } from "react";
 import type { KeyData } from "../data/keys";
 import type { DialogId } from "../data/dialogs";
 
 type KeyProps = {
 	data: KeyData;
 	onOpen: (id: DialogId) => void;
+	onExplore: (name: string, desc: string) => void;
+	onLeave: () => void;
 };
 
-export default function Key({ data, onOpen }: KeyProps) {
+export default function Key({ data, onOpen, onExplore, onLeave }: KeyProps) {
 	const { letter, cap, name, desc, label, color, pos, dialog, href, wide } =
 		data;
 
@@ -29,6 +31,12 @@ export default function Key({ data, onOpen }: KeyProps) {
 		"data-name": name,
 		"data-desc": desc,
 		"aria-label": label,
+		onPointerEnter: (e: PointerEvent) => {
+			if (e.pointerType === "mouse") onExplore(name, desc);
+		},
+		onPointerLeave: onLeave,
+		onFocus: () => onExplore(name, desc),
+		onBlur: onLeave,
 	};
 
 	const face = (
@@ -66,7 +74,10 @@ export default function Key({ data, onOpen }: KeyProps) {
 	return (
 		<button
 			type="button"
-			onClick={() => dialog && onOpen(dialog)}
+			onClick={() => {
+				onExplore(name, desc);
+				if (dialog) onOpen(dialog);
+			}}
 			{...shared}
 		>
 			{face}

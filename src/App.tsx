@@ -1,12 +1,14 @@
 import Key from "./components/Key";
 import { KEYS } from "./data/keys";
 import { useState } from "react";
+import { useTypewriter } from "./hooks/useTypewriter";
 import { CONTACT_URL } from "./data/site";
 import Dialog from "./components/Dialog";
 import type { DialogId } from "./data/dialogs";
 
 export default function App() {
 	const [dialog, setDialog] = useState<DialogId | null>(null);
+	const { screen, explore, leave } = useTypewriter();
 
 	return (
 		<>
@@ -90,24 +92,20 @@ export default function App() {
 								<div className="screen" aria-hidden="true">
 									<div className="screen__bar">
 										<span>YU-JOU / PORTFOLIO.EXE</span>
-										<span
-											className="screen__tag"
-											id="screen-tag"
-										>
-											HELLO
+										<span className="screen__tag">
+											{screen.tag}
 										</span>
 									</div>
 									<p className="screen__head">
 										<span className="screen__prompt">
 											&gt;&nbsp;
 										</span>
-										<span id="screen-head"></span>
+										<span>{screen.head}</span>
 										<span className="cursor"></span>
 									</p>
-									<p
-										className="screen__detail"
-										id="screen-detail"
-									></p>
+									<p className="screen__detail">
+										{screen.detail}
+									</p>
 								</div>
 
 								{/* Nine keycaps on the nine switches: P O R T F / O L I / wide O */}
@@ -118,6 +116,8 @@ export default function App() {
 												key={i}
 												data={k}
 												onOpen={setDialog}
+												onExplore={explore}
+												onLeave={leave}
 											/>
 										))}
 									</div>
