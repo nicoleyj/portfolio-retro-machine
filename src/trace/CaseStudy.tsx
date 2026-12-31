@@ -2,6 +2,14 @@ import CaseNav from "./components/CaseNav";
 import CaseHero from "./components/CaseHero";
 import CaseMeta from "./components/CaseMeta";
 import CaseEnd from "./components/CaseEnd";
+import Problem from "./sections/Problem";
+import Architecture from "./sections/Architecture";
+import Flow from "./sections/Flow";
+import Extensions from "./sections/Extensions";
+import Protocols from "./sections/Protocols";
+import Results from "./sections/Results";
+import Api from "./sections/Api";
+import Limits from "./sections/Limits";
 
 export default function CaseStudy() {
 	return (
@@ -10,7 +18,15 @@ export default function CaseStudy() {
 			<main id="top">
 				<CaseHero />
 				<CaseMeta />
-				{/* 7b: the nine sections go here */}
+				<Problem />
+				<Architecture />
+				<Flow />
+				<Extensions />
+				<Protocols />
+				<Results />
+				<Api />
+				{/* 7c: <Code /> goes here */}
+				<Limits />
 				<CaseEnd />
 			</main>
 		</>
