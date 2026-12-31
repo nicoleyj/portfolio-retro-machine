@@ -1,14 +1,24 @@
 import Key from "./components/Key";
 import { KEYS } from "./data/keys";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTypewriter } from "./hooks/useTypewriter";
+import { useKeyboard } from "./hooks/useKeyboard";
 import { CONTACT_URL } from "./data/site";
 import Dialog from "./components/Dialog";
 import type { DialogId } from "./data/dialogs";
 
 export default function App() {
 	const [dialog, setDialog] = useState<DialogId | null>(null);
-	const { screen, explore, leave } = useTypewriter();
+	const deviceRef = useRef<HTMLDivElement>(null);
+	const { screen, explore, leave, playStory, showTyping } = useTypewriter();
+	const { downKeys } = useKeyboard({
+		deviceRef,
+		dialogOpen: dialog !== null,
+		openDialog: setDialog,
+		explore,
+		playStory,
+		showTyping,
+	});
 
 	return (
 		<>
@@ -73,7 +83,7 @@ export default function App() {
 
 						{/* Centre: the machine */}
 						<div className="machine">
-							<div className="device" id="device">
+							<div className="device" id="device" ref={deviceRef}>
 								<picture>
 									<source
 										srcSet="/assets/retro-device.webp"
@@ -118,6 +128,7 @@ export default function App() {
 												onOpen={setDialog}
 												onExplore={explore}
 												onLeave={leave}
+												isDown={downKeys.includes(k)}
 											/>
 										))}
 									</div>
@@ -301,7 +312,13 @@ export default function App() {
 			</main>
 
 			{/* One dialog, filled from the templates below */}
-			<Dialog open={dialog} onClose={() => setDialog(null)} />
+			<Dialog
+				open={dialog}
+				onClose={() => {
+					setDialog(null);
+					leave();
+				}}
+			/>
 		</>
 	);
 }

@@ -117,11 +117,21 @@ export function useTypewriter() {
 		}, 350);
 	}, [playStory]);
 
+	// Real typing: show what's typed, instantly, and stop the story.
+	const showTyping = useCallback(
+		(typed: string, hint: string) => {
+			cancel();
+			mode.current = "you";
+			setScreen({ tag: "YOU", head: typed, detail: hint });
+		},
+		[cancel],
+	);
+
 	// Start the story when the page loads; stop it when the page goes away.
 	useEffect(() => {
 		playStory();
 		return cancel;
 	}, [playStory, cancel]);
 
-	return { screen, explore, leave, playStory, mode };
+	return { screen, explore, leave, playStory, showTyping, mode };
 }

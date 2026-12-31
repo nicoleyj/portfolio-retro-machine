@@ -7,13 +7,25 @@ type KeyProps = {
 	onOpen: (id: DialogId) => void;
 	onExplore: (name: string, desc: string) => void;
 	onLeave: () => void;
+	isDown: boolean;
 };
 
-export default function Key({ data, onOpen, onExplore, onLeave }: KeyProps) {
+export default function Key({
+	data,
+	onOpen,
+	onExplore,
+	onLeave,
+	isDown,
+}: KeyProps) {
 	const { letter, cap, name, desc, label, color, pos, dialog, href, wide } =
 		data;
 
-	const className = ["key", `key--${color}`, wide && "key--wide js-contact"]
+	const className = [
+		"key",
+		`key--${color}`,
+		wide && "key--wide",
+		isDown && "is-down",
+	]
 		.filter(Boolean)
 		.join(" ");
 
