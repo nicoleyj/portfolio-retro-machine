@@ -3,6 +3,8 @@ import { KEYS } from "./data/keys";
 import { useRef, useState } from "react";
 import { useTypewriter } from "./hooks/useTypewriter";
 import { useKeyboard } from "./hooks/useKeyboard";
+import { useWave } from "./hooks/useWave";
+import { useReveal } from "./hooks/useReveal";
 import { CONTACT_URL } from "./data/site";
 import Dialog from "./components/Dialog";
 import type { DialogId } from "./data/dialogs";
@@ -10,8 +12,9 @@ import type { DialogId } from "./data/dialogs";
 export default function App() {
 	const [dialog, setDialog] = useState<DialogId | null>(null);
 	const deviceRef = useRef<HTMLDivElement>(null);
-	const { screen, explore, leave, playStory, showTyping } = useTypewriter();
-	const { downKeys } = useKeyboard({
+	const { screen, explore, leave, playStory, showTyping, mode } =
+		useTypewriter();
+	const { downKeys, lastTyped } = useKeyboard({
 		deviceRef,
 		dialogOpen: dialog !== null,
 		openDialog: setDialog,
@@ -19,6 +22,13 @@ export default function App() {
 		playStory,
 		showTyping,
 	});
+	const hop = useWave({
+		deviceRef,
+		dialogOpen: dialog !== null,
+		mode,
+		lastTyped,
+	});
+	useReveal();
 
 	return (
 		<>
@@ -129,6 +139,7 @@ export default function App() {
 												onExplore={explore}
 												onLeave={leave}
 												isDown={downKeys.includes(k)}
+												isHopping={hop === i}
 											/>
 										))}
 									</div>

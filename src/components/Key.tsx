@@ -8,6 +8,7 @@ type KeyProps = {
 	onExplore: (name: string, desc: string) => void;
 	onLeave: () => void;
 	isDown: boolean;
+	isHopping: boolean;
 };
 
 export default function Key({
@@ -16,6 +17,7 @@ export default function Key({
 	onExplore,
 	onLeave,
 	isDown,
+	isHopping,
 }: KeyProps) {
 	const { letter, cap, name, desc, label, color, pos, dialog, href, wide } =
 		data;
@@ -25,6 +27,7 @@ export default function Key({
 		`key--${color}`,
 		wide && "key--wide",
 		isDown && "is-down",
+		isHopping && "is-hop",
 	]
 		.filter(Boolean)
 		.join(" ");
