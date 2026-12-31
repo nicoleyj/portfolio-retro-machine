@@ -1,3 +1,18 @@
+import CaseNav from "./components/CaseNav";
+import CaseHero from "./components/CaseHero";
+import CaseMeta from "./components/CaseMeta";
+import CaseEnd from "./components/CaseEnd";
+
 export default function CaseStudy() {
-	return <h1>TRACE case study</h1>;
+	return (
+		<>
+			<CaseNav />
+			<main id="top">
+				<CaseHero />
+				<CaseMeta />
+				{/* 7b: the nine sections go here */}
+				<CaseEnd />
+			</main>
+		</>
+	);
 }
