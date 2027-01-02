@@ -43,7 +43,7 @@ export default function Featured() {
 					>
 						Try the live demo <span aria-hidden="true">↗</span>
 					</a>
-					<a className="btn" href="projects/trace/">
+					<a className="btn" href="/projects/trace/">
 						Read the case study <span aria-hidden="true">→</span>
 					</a>
 				</div>

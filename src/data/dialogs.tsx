@@ -19,7 +19,7 @@ export const DIALOGS: Record<DialogId, ReactNode> = {
 			</p>
 			<ul className="dialog__list">
 				<li>
-					<a href="projects/trace/">
+					<a href="/projects/trace/">
 						TRACE{" "}
 						<small>
 							AI shopping agent · Master's thesis · case study
@@ -166,7 +166,7 @@ export const DIALOGS: Record<DialogId, ReactNode> = {
 			<div className="dialog__actions">
 				<a
 					className="btn btn--yellow"
-					href="assets/YuJouYang_CV.pdf"
+					href="/assets/YuJouYang_CV.pdf"
 					target="_blank"
 					rel="noopener noreferrer"
 				>
@@ -248,7 +248,7 @@ export const DIALOGS: Record<DialogId, ReactNode> = {
 						<small>Universitat Pompeu Fabra, Barcelona</small>
 					</h3>
 					<p>
-						My thesis was <a href="projects/trace/">TRACE</a>, an AI
+						My thesis was <a href="/projects/trace/">TRACE</a>, an AI
 						shopping agent that asks before it pays.
 					</p>
 				</li>
