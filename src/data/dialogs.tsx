@@ -27,6 +27,14 @@ export const DIALOGS: Record<DialogId, ReactNode> = {
 					</a>
 				</li>
 				<li>
+					<a href="/projects/3d-quotes/">
+						3D Quotes{" "}
+						<small>
+							React Three Fiber · my previous portfolio's homepage
+						</small>
+					</a>
+				</li>
+				<li>
 					<a
 						href="https://openprocessing.org/@nicoleyj/944708"
 						target="_blank"
@@ -248,8 +256,8 @@ export const DIALOGS: Record<DialogId, ReactNode> = {
 						<small>Universitat Pompeu Fabra, Barcelona</small>
 					</h3>
 					<p>
-						My thesis was <a href="/projects/trace/">TRACE</a>, an AI
-						shopping agent that asks before it pays.
+						My thesis was <a href="/projects/trace/">TRACE</a>, an
+						AI shopping agent that asks before it pays.
 					</p>
 				</li>
 				<li>
