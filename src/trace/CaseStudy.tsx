@@ -9,6 +9,7 @@ import Extensions from "./sections/Extensions";
 import Protocols from "./sections/Protocols";
 import Results from "./sections/Results";
 import Api from "./sections/Api";
+import Code from "./sections/Code";
 import Limits from "./sections/Limits";
 
 export default function CaseStudy() {
@@ -25,7 +26,7 @@ export default function CaseStudy() {
 				<Protocols />
 				<Results />
 				<Api />
-				{/* 7c: <Code /> goes here */}
+				<Code />
 				<Limits />
 				<CaseEnd />
 			</main>
