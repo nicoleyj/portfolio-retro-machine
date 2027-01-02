@@ -1,7 +1,16 @@
+import type { MouseEvent } from "react";
 import type { DialogId } from "../data/dialogs";
 import { CONTACT_URL } from "../data/site";
 
 type NavProps = { onOpen: (id: DialogId) => void };
+
+// Scroll to the very top without adding "#top" to the address. A real href
+// ("/") is kept so the link still works with a middle click or without JS.
+function backToTop(e: MouseEvent<HTMLAnchorElement>) {
+	e.preventDefault();
+	window.scrollTo({ top: 0 });
+	if (location.hash) history.replaceState(null, "", location.pathname);
+}
 
 export default function Nav({ onOpen }: NavProps) {
 	return (
@@ -9,8 +18,9 @@ export default function Nav({ onOpen }: NavProps) {
 		<header className="nav">
 			<a
 				className="nav__logo"
-				href="#top"
+				href="/"
 				aria-label="Yu-Jou (Nicole) Yang, back to the top"
+				onClick={backToTop}
 			>
 				<img src="/assets/logo.svg" alt="" width="64" height="40" />
 			</a>
