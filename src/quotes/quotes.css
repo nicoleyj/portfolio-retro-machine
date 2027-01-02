@@ -1,0 +1,160 @@
+/* 3D Quotes: my previous portfolio's homepage, full screen.
+   The dark gradient and dot grid come from that site. */
+
+:root {
+	--text: #f1ece2;
+	--muted: #aaa49a;
+	--yellow: #f7c600;
+	--display: "Clash Display", system-ui, sans-serif;
+	--body: "Cabinet Grotesk", system-ui, -apple-system, sans-serif;
+	--pixel: "VT323", ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	height: 100%;
+	margin: 0;
+}
+
+body {
+	color: var(--text);
+	font-family: var(--body);
+	-webkit-font-smoothing: antialiased;
+	background-color: #141414;
+	background-image:
+		radial-gradient(circle, rgb(113 113 122 / 0.45) 1px, transparent 1.6px),
+		linear-gradient(135deg, #141414 0%, #3a3a3a 50%, #4a5a77 100%);
+	background-size:
+		22px 22px,
+		100% 100%;
+	background-attachment: fixed;
+	overflow: hidden;
+}
+
+.q {
+	position: relative;
+	height: 100dvh;
+}
+
+.q-scene {
+	position: fixed;
+	inset: 0;
+	touch-action: none; /* let the scene use drags on phones */
+}
+
+.q-back {
+	position: fixed;
+	top: 24px;
+	left: 28px;
+	z-index: 2;
+	padding: 8px 14px;
+	border: 1px solid rgb(255 255 255 / 0.18);
+	border-radius: 999px;
+	background: rgb(18 17 16 / 0.55);
+	backdrop-filter: blur(6px);
+	color: inherit;
+	font-weight: 500;
+	font-size: 15px;
+	text-decoration: none;
+	transition:
+		color 0.2s,
+		border-color 0.2s;
+}
+.q-back:hover,
+.q-back:focus-visible {
+	color: var(--yellow);
+	border-color: var(--yellow);
+}
+
+.q-caption {
+	position: fixed;
+	left: 28px;
+	bottom: 28px;
+	z-index: 2;
+	max-width: 340px;
+	padding: 18px 20px;
+	border: 1px solid rgb(255 255 255 / 0.12);
+	border-radius: 16px;
+	background: rgb(18 17 16 / 0.6);
+	backdrop-filter: blur(8px);
+	pointer-events: none; /* drags pass through to the scene */
+}
+.q-caption p {
+	margin: 0;
+}
+.q-kicker {
+	font-family: var(--pixel);
+	font-size: 17px;
+	letter-spacing: 0.06em;
+	color: var(--yellow);
+}
+.q-title {
+	margin: 4px 0 8px;
+	font-family: var(--display);
+	font-weight: 600;
+	font-size: 30px;
+	line-height: 1.05;
+}
+.q-lead {
+	color: var(--muted);
+	font-size: 15px;
+	line-height: 1.45;
+}
+.q-how {
+	margin-top: 10px !important;
+	font-size: 13px;
+	color: var(--text);
+}
+.q-how--touch {
+	display: none;
+}
+@media (hover: none) {
+	.q-how--mouse {
+		display: none;
+	}
+	.q-how--touch {
+		display: inline;
+	}
+}
+.q-meta {
+	margin-top: 6px !important;
+	font-family: var(--pixel);
+	font-size: 15px;
+	color: var(--muted);
+}
+
+/* Visible only to screen readers */
+.q-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+	.q-back {
+		top: 14px;
+		left: 14px;
+	}
+	.q-caption {
+		left: 14px;
+		right: 14px;
+		bottom: 14px;
+		max-width: none;
+		padding: 14px 16px;
+	}
+	.q-title {
+		font-size: 24px;
+	}
+	.q-lead {
+		font-size: 14px;
+	}
+}

@@ -12,6 +12,10 @@ export default defineConfig({
 					import.meta.dirname,
 					"projects/trace/index.html",
 				),
+				quotes: resolve(
+					import.meta.dirname,
+					"projects/3d-quotes/index.html",
+				),
 			},
 		},
 	},
